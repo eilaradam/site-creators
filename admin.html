@@ -14052,9 +14052,16 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
             + '<div class="igr-body">'
             + (d.abertura ? '<div class="igr-abertura">' + escapeHtml(d.abertura) + '</div>' : '')
             + '<div class="igr-pontos">' + pontos + '</div>'
+            + igReviewLista('O que funcionou', d.funcionou)
+            + igReviewLista('O que travou', d.travou)
+            + igReviewLista('Próximos posts', (d.proximos_posts || []).map(p => (p.formato || '') + ': ' + (p.titulo || '') + '. “' + (p.gancho || '') + '”' + (p.porque ? ' ' + p.porque : '')))
             + foco
             + conc
             + '</div></div>';
+    }
+    function igReviewLista(titulo, itens) {
+        if (!Array.isArray(itens) || !itens.length) return '';
+        return '<div class="igr-foco"><b>' + titulo + '</b>' + itens.map(t => '<div style="margin-top:6px">' + escapeHtml(String(t)) + '</div>').join('') + '</div>';
     }
     function igReviewToggle() {
         const c = document.getElementById('igReviewCard'); if (!c) return;
