@@ -45,7 +45,7 @@
     const c = pegar(n); if (c.indo || l.fim) return; c.indo = true; pintar(n);
     try {
       const r = await chamar('confirmar', { agente: n, lista: l.mudancas });
-      l.feitos = r.feitos; l.fim = r.feitos.length ? 'Feito ✓' : 'Não mudei nada.';
+      l.feitos = r.feitos; l.fim = r.feitos.length ? (r.feitos.every(f => f.pedido) ? 'Mandei pro Claude. A resposta aparece aqui na ficha.' : 'Feito ✓') : 'Não mudei nada.';
       if (r.erros.length) diz(c, 'eu', r.erros.join(' '));
       if (c.item) c.vistos.push(c.item);
       c.indo = false; await abrir(n); atualiza();
@@ -86,5 +86,5 @@
     f.onsubmit = ev => { ev.preventDefault(); const t = i.value; if (!t.trim() || c.indo) return; i.value = ''; c.rascunho = ''; falar(n, t); };
     f.append(i, e); cx.append(f); lista.scrollTop = lista.scrollHeight; if (foco) i.focus({ preventScroll: true });
   }
-  window.Conversa = { montar(det, n, dados, aoMudar, alvo) { D = dados; depois = aoMudar; const cx = el('div', 'cv'); cx.dataset.n = n; (alvo || det.querySelector('.fich > div')).append(cx); pintar(n); } };
+  window.Conversa = { async desfazer(dados, ag, lista, aoMudar) { D = dados; depois = aoMudar; const r = await chamar('desfazer', { agente: ag, lista }); atualiza(); return r; }, async acao(dados, ag, lista, aoMudar) { D = dados; depois = aoMudar; const r = await chamar('confirmar', { agente: ag, lista }); atualiza(); return r; }, montar(det, n, dados, aoMudar, alvo) { D = dados; depois = aoMudar; const cx = el('div', 'cv'); cx.dataset.n = n; (alvo || det.querySelector('.fich > div')).append(cx); pintar(n); } };
 })();
