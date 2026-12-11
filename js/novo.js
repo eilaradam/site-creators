@@ -30,7 +30,7 @@
   .nv-nav svg{width:21px;height:21px;flex:none}
   .nv-nav button:hover{background:#E6E3D8;color:#141414}.nv-nav button.on{background:#141414;color:#fff}
   .nv-nav button[data-a=arquivo]{margin-top:auto}
-  html.nv .topbar{position:static;height:auto;background:none;border:0;padding:26px 24px 0;max-width:1400px;width:100%;margin:0 auto;min-height:0}
+  html.nv .topbar{position:static!important;border:0!important;box-shadow:none!important;background:none!important;backdrop-filter:none!important;overflow:visible;height:auto;background:none;border:0;padding:26px 24px 0;max-width:1400px;width:100%;margin:0 auto;min-height:0}
   html.nv .topbar-title{font-size:clamp(28px,4vw,40px);letter-spacing:-.035em;line-height:1.1}
   html.nv[data-aba=escritorio] .topbar{padding-top:0}html.nv[data-aba=escritorio] .topbar-title{display:none}
   .nv-abas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:16px 24px 4px;max-width:1400px;width:100%;margin:0 auto}
@@ -44,6 +44,7 @@
   html.nv .capa-abas{border:0;margin-top:12px;padding:0}
   html.nv .capa .ig-hchip,html.nv .capa-abas button,html.nv .capa .subnav-btn,html.nv .capa .bio-subbtn,html.nv .capa .admin-subtab-btn,html.nv .capa .pf-range-btn{background:#fff;border:1px solid #D6D3C9;color:#141414}
   html.nv .capa-abas button.active,html.nv .capa .bio-subbtn.active,html.nv .capa .admin-subtab-btn.active,html.nv .capa .pf-range-btn.active{background:#141414;border-color:#141414;color:#fff}
+  html.nv .capa-abas button:not(.active){color:#141414!important}html.nv .capa-abas .ig-subtab-btn[data-ig-sub=automacoes]{display:none}
   html.nv .subnav{display:none}
   html.nv .dashboard{padding-top:20px}html.nv #tabEscritorio{padding:0}
   .nv-volta{display:block;text-align:center;font-size:14px;color:#55534E;padding:10px}
