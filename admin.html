@@ -11000,60 +11000,16 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
         btn.disabled = true;
 
         try {
-            /* 1. Salvar sessao do admin ANTES do signup */
+            /* O login da aluna nasce na funcao criar-acesso, so com admin logado. */
             const { data: { session: adminSession } } = await sb.auth.getSession();
             if (!adminSession) throw new Error('Sessao do admin expirou. Faca login novamente.');
-
-            /* 2. Criar user no Auth usando client separado */
-            const signupClient = Auth.createSignupClient();
-
-            const { data: signupData, error: signupError } = await signupClient.auth.signUp({
-                email: email,
-                password: senha,
-                options: {
-                    emailRedirectTo: 'https://creators.laradam.com/login.html'
-                }
+            const resp = await fetch(Auth.SUPABASE_URL + '/functions/v1/criar-acesso', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', apikey: Auth.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + adminSession.access_token },
+                body: JSON.stringify({ nome: nome, email: email, senha: senha })
             });
-
-            if (signupError) {
-                if (signupError.message && (signupError.message.includes('already') || signupError.message.includes('registered') || signupError.message.includes('existe'))) {
-                    throw new Error('Este e-mail ja esta cadastrado. Verifique a lista de alunas.');
-                }
-                throw signupError;
-            }
-
-            /* Detectar email ja cadastrado (Supabase retorna sucesso falso) */
-            if (!signupData.user?.identities?.length) {
-                throw new Error('Este e-mail ja esta cadastrado. Verifique a lista de alunas.');
-            }
-
-            const newUserId = signupData.user.id;
-
-            /* Reenviar email de confirmacao para garantir entrega */
-            try {
-                await signupClient.auth.resend({
-                    type: 'signup',
-                    email: email,
-                    options: { emailRedirectTo: 'https://creators.laradam.com/login.html' }
-                });
-            } catch (e) { /* ignora se resend falhar, o signUp ja enviou */ }
-
-            /* 3. Garantir que a sessao do admin ainda esta ativa */
-            const { data: { session: checkSession } } = await sb.auth.getSession();
-            if (!checkSession) {
-                await sb.auth.setSession({
-                    access_token: adminSession.access_token,
-                    refresh_token: adminSession.refresh_token
-                });
-            }
-
-            /* 4. Inserir na tabela usuarios via RPC (bypassa RLS) */
-            const { error: insertError } = await sb.rpc('admin_insert_aluna', {
-                p_id: newUserId,
-                p_email: email,
-                p_nome: nome
-            });
-            if (insertError) throw new Error('Erro ao salvar na tabela: ' + insertError.message);
+            const res = await resp.json().catch(() => ({}));
+            if (!resp.ok || !res.ok) throw new Error(res.erro || 'Erro ao cadastrar aluna.');
 
             /* Mostrar sucesso */
             document.getElementById('modalFormContent').style.display = 'none';
@@ -11061,9 +11017,8 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
             document.getElementById('modalSuccessContent').innerHTML = `
                 <div class="modal-success">
                     <strong>Aluna cadastrada!</strong><br><br>
-                    Um e-mail de confirmacao foi enviado para <strong>${escapeHtml(email)}</strong>.<br><br>
-                    A aluna deve clicar no link do e-mail para ativar a conta. Depois, pode fazer login com a senha que voce definiu.<br><br>
-                    <small style="color:var(--text-muted);">Se o e-mail nao chegar, verifique a caixa de spam.</small>
+                    O acesso de <strong>${escapeHtml(email)}</strong> ja esta ativo.<br><br>
+                    Envie pra ela o link creators.laradam.com/login.html e a senha que voce definiu.
                 </div>
                 <div class="modal-actions" style="margin-top:16px;">
                     <button class="btn-confirm" onclick="document.getElementById('modalAluna').classList.remove('show'); loadAlunas();" style="flex:1;">Fechar</button>
