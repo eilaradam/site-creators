@@ -413,9 +413,9 @@ serve(async (req) => {
   }
 });
 
-// ===== IA: Claude primeiro, OpenAI de reserva (10/12/2026) =====
+// ===== IA: so Claude (a Lara nao recarrega mais a OpenAI, 10/12/2026) =====
 // Usa o credito mensal do plano Max da Lara (ANTHROPIC_API_KEY nos segredos). Recebe o mesmo pedido que ia
-// pra OpenAI e devolve no mesmo formato, entao o resto do codigo nao muda. Se o Claude falhar, vai pra OpenAI.
+// pra OpenAI e devolve no mesmo formato, entao o resto do codigo nao muda. Se o Claude falhar, devolve erro 503.
 // deno-lint-ignore no-explicit-any
 async function iaChat(url: string, init: any): Promise<Response> {
   const chave = Deno.env.get("ANTHROPIC_API_KEY") || "";
@@ -444,5 +444,5 @@ async function iaChat(url: string, init: any): Promise<Response> {
       console.error("[ia] claude", r.status, (await r.text()).slice(0, 300));
     } catch (e) { console.error("[ia] claude falhou:", (e as Error).message); }
   }
-  return await fetch(url, init);
+  return new Response(JSON.stringify({ error: { message: "O Claude nao respondeu agora. Tenta de novo em instantes." } }), { status: 503, headers: { "content-type": "application/json" } });
 }
