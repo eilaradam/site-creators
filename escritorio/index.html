@@ -101,7 +101,7 @@ section>p{color:var(--mute);margin-bottom:20px}
 
 #aviso{padding:40px 0}html{overflow-x:clip}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0" integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB" crossorigin="anonymous"></script>
-<script src="../js/auth.js"></script></head><body><main>
+<script src="../js/auth.js"></script><script src="chat.js?v=1"></script></head><body><main>
 <p id="aviso">Abrindo o escritório…</p>
 <div id="corpo" hidden>
 <div class="topo"><h1>Escritório</h1><div class="leg" id="leg"></div></div>
@@ -120,7 +120,7 @@ const{data,error}=await sb.from('escritorio_agentes').select('*');
 if(error)throw error;
 const vivo=Object.fromEntries(data.map(r=>[r.id,r]));
 if(!vivo._plano){av.textContent='Sem acesso ao escritório com esta conta.';return}
-const D={...vivo._plano.dados,vivo,acord:(vivo._acordados&&vivo._acordados.dados)||{},salvar:async d=>{const r=await sb.from('escritorio_agentes').upsert({id:'_acordados',dados:d,rodou_em:new Date().toISOString()});if(r.error)alerta()}};
+const D={...vivo._plano.dados,vivo,sb,acord:(vivo._acordados&&vivo._acordados.dados)||{},salvar:async d=>{const r=await sb.from('escritorio_agentes').upsert({id:'_acordados',dados:d,rodou_em:new Date().toISOString()});if(r.error)alerta()}};
 function alerta(){av.hidden=false;av.textContent='Não consegui salvar. Recarregue a página e tente de novo.'}
 document.getElementById('secoes').innerHTML=D.secoes;
 document.getElementById('corpo').hidden=false;av.hidden=true;
@@ -134,7 +134,9 @@ const $=i=>document.getElementById(i),R=n=>'R$ '+Math.round(n).toLocaleString('p
 const E={on:'Trabalhando',ajuda:'Precisa de você',fila:'Acordando: você aprovou',novo:'Dormindo'};
 const S=D.S;
 let acord=D.acord;
-S.forEach((s,i)=>{s.x=(i%3)*8;s.y=(i/3|0)*7.6;s.a.forEach(a=>{a.sala=s;const w=D.vivo[a[0]];a.st=a[1]=='novo'&&acord[a[0]]?'fila':a[1];if(w){a.st=w.estado;a[3]=w.resumo||'';a[4]=(w.dados&&w.dados.html)||a[4];a.em=new Date(w.rodou_em);if(Date.now()-a.em>36*36e5){a.st='novo';a[3]='Parado desde '+a.em.toLocaleDateString('pt-BR')+'. '+a[3]}}})});
+const poe=()=>S.forEach((s,i)=>{s.x=(i%3)*8;s.y=(i/3|0)*7.6;s.a.forEach(a=>{a.sala=s;const w=D.vivo[a[0]];a.st=a[1]=='novo'&&acord[a[0]]?'fila':a[1];if(w){a.st=w.estado;a[3]=w.resumo||'';a[4]=(w.dados&&w.dados.html)||a[4];a.em=new Date(w.rodou_em);if(Date.now()-a.em>36*36e5){a.st='novo';a[3]='Parado desde '+a.em.toLocaleDateString('pt-BR')+'. '+a[3]}}})});poe();
+S.forEach(s=>{if(/^vida/i.test(s.n))s.n='Nossa vida'});
+const recarrega=async()=>{const{data,error}=await D.sb.from('escritorio_agentes').select('*');if(error)return;D.vivo=Object.fromEntries(data.map(r=>[r.id,r]));poe();desenha();ficha();legenda()};
 const W=7.7,PF=7.3,P=(x,y,z=0)=>[(x-y)*26,(x+y)*13-z];
 const pol=(p,f,x='')=>`<polygon points="${p.map(a=>a.map(n=>+n.toFixed(1)).join()).join(' ')}" style="fill:${f}" ${x}/>`;
 const mix=(c,k)=>`color-mix(in srgb,${c},#1d130f ${k}%)`;
@@ -187,7 +189,7 @@ const cam=(k,ja)=>{sala=k;longe();const t=alvo(k),de=vb||t,t0=performance.now();
 const longe=()=>{document.querySelectorAll('#cena>[data-s]').forEach(g=>g.classList.toggle('longe',sala!='tudo'&&g.dataset.s!=sala));document.querySelectorAll('.nm').forEach(t=>{if(sala!='tudo'&&t.dataset.r!=sala)t.setAttribute('hidden','');else t.removeAttribute('hidden')})};
 const marca=()=>document.querySelectorAll('.nm').forEach(g=>g.classList.toggle('sel',g.dataset.a==sel));
 const legenda=()=>{const n={};todos().forEach(a=>n[a.st]=(n[a.st]||0)+1);$('leg').innerHTML=[['on','trabalhando'],['ajuda','precisa de você'],['fila','acordando'],['novo','dormindo']].map(([k,t])=>`<span><i class="dot ${k=='on'?'':k}"></i>${n[k]||0} ${t}</span>`).join('');};
-const ficha=()=>{if(!sel){$('det').innerHTML='<h2>Vida da Lara</h2><p>Suas metas pessoais de 2027 entram aqui na próxima conversa.</p>';return}const a=acha(sel),st=a.st;$('det').innerHTML=`<div class="fich"><div><div class="est">${st=='eu'?'':`<i class="dot ${st=='on'?'':st}"></i>`}${E[st]||'Equipe'}</div><h2>${a[0]}</h2><p>${a[2]}</p><p class="num">${a[3]}</p>${a.em?`<p class="ob" style="font-size:14px">Rodou em ${a.em.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</p>`:""}${a[1]=='novo'?`<button class="btn ${st=='novo'?'f':''}" id="acordar">${st=='novo'?'Acordar':'Deixar dormir'}</button>`:''}</div><div class="dir">${a[4]}</div></div><div class="colegas">${a.sala.a.map(b=>`<button class="btn" data-a="${b[0]}" aria-pressed="${b[0]==sel}">${b.st=='eu'?'':`<i class="dot ${b.st=='on'?'':b.st}"></i>`}${b[0]}</button>`).join('')}</div>`;const b=$('acordar');if(b)b.onclick=()=>{acord[sel]=!acord[sel];a.st=acord[sel]?'fila':'novo';D.salvar(acord);desenha();const g=document.querySelector(`.p[data-a="${sel}"] .corpo`);if(g&&acord[sel])g.classList.add('pulo');ficha();legenda();$('acordar').focus()}};
+const ficha=()=>{if(!sel){$('det').innerHTML='<h2>Nossa vida</h2><p>Os agentes da Lara e da Isa entram aqui: saúde, dentista, beleza e metas de 2027.</p>';return}const a=acha(sel),st=a.st;$('det').innerHTML=`<div class="fich"><div><div class="est">${st=='eu'?'':`<i class="dot ${st=='on'?'':st}"></i>`}${E[st]||'Equipe'}</div><h2>${a[0]}</h2><p>${a[2]}</p><p class="num">${a[3]}</p>${a.em?`<p class="ob" style="font-size:14px">Rodou em ${a.em.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</p>`:""}${a[1]=='novo'?`<button class="btn ${st=='novo'?'f':''}" id="acordar">${st=='novo'?'Acordar':'Deixar dormir'}</button>`:''}</div><div class="dir">${a[4]}</div></div><div class="colegas">${a.sala.a.map(b=>`<button class="btn" data-a="${b[0]}" aria-pressed="${b[0]==sel}">${b.st=='eu'?'':`<i class="dot ${b.st=='on'?'':b.st}"></i>`}${b[0]}</button>`).join('')}</div>`;if(st!='eu'&&a.em&&window.Conversa)try{Conversa.montar($('det'),sel,D,recarrega)}catch(e){console.error(e)}const b=$('acordar');if(b)b.onclick=()=>{acord[sel]=!acord[sel];a.st=acord[sel]?'fila':'novo';D.salvar(acord);desenha();const g=document.querySelector(`.p[data-a="${sel}"] .corpo`);if(g&&acord[sel])g.classList.add('pulo');ficha();legenda();$('acordar').focus()}};
 const pega=n=>{sel=n;marca();ficha()};
 $('abas').innerHTML=[['tudo','Andar todo'],...S.map(s=>[s.id,s.n])].map(([k,t])=>`<button class="btn" data-k="${k}">${t}</button>`).join('');
 $('abas').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cam(k);if(k!='tudo'){const s=S.find(s=>s.id==k);pega(s.a[0]?s.a[0][0]:null)}};
