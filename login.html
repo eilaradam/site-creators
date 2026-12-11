@@ -9,76 +9,68 @@
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0" integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB" crossorigin="anonymous"></script>
     <script src="js/auth.js"></script>
     <style>
-        :root {
-            --black: #0A0A0A;
-            --white: #FAFAF9;
-            --cream: #F5F3EF;
-            --warm: #E8E4DD;
-            --accent: #D4572A;
-            --accent-dark: #B8461F;
-            --accent-glow: rgba(212,87,42,0.12);
-            --text: #1A1816;
-            --text-soft: #6B645C;
-            --text-muted: #9C958C;
-            --border: #DDD8D0;
-            --card: #FFFFFF;
-            --success: #2D7A4F;
-            --error: #C4453C;
+        :root { --text:#141414; --text-soft:#5E5C55; --text-muted:#85827A; --border:#DEDBD0; --bg:#F1F0EA; --cream:#FDF6CF; --card:#fff; --accent:#141414; --success:#2D6A48; --error:#B3362D; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; min-height:100vh; min-height:100dvh; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); }
+        .lado { background:#141414; color:#fff; padding:44px 48px; display:flex; flex-direction:column; justify-content:space-between; }
+        .lado a { color:#fff; text-decoration:none; font-weight:700; font-size:19px; letter-spacing:-.02em; }
+        .lado strong { display:block; font-weight:600; font-size:clamp(34px,4vw,56px); line-height:1.16; letter-spacing:-.035em; max-width:9em; text-wrap:balance; }
+        .lado em { font-style:normal; background:var(--cream); color:#141414; padding:0 .14em .04em; border-radius:.14em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+        .login-wrapper { width:100%; max-width:424px; margin:auto; padding:40px 32px; }
+        .login-box h1 { font-size:30px; font-weight:600; letter-spacing:-.03em; line-height:1.15; margin-bottom:6px; }
+        .login-box p { font-size:15px; color:var(--text-soft); margin-bottom:28px; line-height:1.5; }
+        .field { margin-bottom:16px; position:relative; }
+        .field label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; }
+        .field input { width:100%; padding:14px 16px; border:1px solid var(--border); border-radius:12px; font:inherit; font-size:16px; color:var(--text); background:var(--card); outline:none; transition:border-color .15s, box-shadow .15s; }
+        .field input::placeholder { color:#A5A299; }
+        .field input:focus { border-color:#141414; box-shadow:0 0 0 3px rgba(20,20,20,.1); }
+        .pw-wrap { position:relative; }
+        .pw-wrap input, .field .toggle-pw ~ input { padding-right:48px; }
+        .pw-toggle, .toggle-pw { position:absolute; right:6px; width:38px; height:38px; border:0; background:none; cursor:pointer; color:var(--text-muted); display:flex; align-items:center; justify-content:center; border-radius:10px; }
+        .pw-toggle { top:50%; transform:translateY(-50%); }
+        .toggle-pw { bottom:7px; }
+        .pw-toggle:hover, .toggle-pw:hover { color:#141414; }
+        .pw-toggle svg, .toggle-pw svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+        .login-btn { display:block; width:100%; margin-top:8px; padding:15px; background:#141414; color:#fff; border:0; border-radius:12px; font:inherit; font-size:16px; font-weight:600; text-align:center; text-decoration:none; cursor:pointer; transition:background .15s; }
+        .login-btn:hover { background:#333; }
+        .login-btn:disabled { opacity:.55; cursor:not-allowed; }
+        a:focus-visible, button:focus-visible { outline:2px solid #141414; outline-offset:3px; }
+        .login-error, .login-success { padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.45; margin-bottom:16px; display:none; }
+        .login-error { background:#FBEAE7; color:var(--error); }
+        .login-success { background:#E6F1E9; color:var(--success); }
+        .login-error.show, .login-success.show { display:block; }
+        .login-link { text-align:right; margin:-4px 0 18px; }
+        .login-back { text-align:center; margin-top:18px; }
+        .login-footer { margin-top:32px; padding-top:20px; border-top:1px solid var(--border); font-size:14px; }
+        .login-link a, .login-back a, .login-footer a { font-size:14px; color:var(--text-soft); text-decoration:none; }
+        .login-link a:hover, .login-back a:hover, .login-footer a:hover { color:#141414; text-decoration:underline; }
+        @media (max-width:800px) {
+            body { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+            .lado { padding:26px 24px 30px; gap:30px; }
+            .lado strong { font-size:32px; }
+            .login-wrapper { margin:0 auto; padding:32px 24px; }
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Outfit', sans-serif; background: var(--cream); color: var(--text); -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-        .login-wrapper { width: 100%; max-width: 420px; }
-        .login-logo { text-align: center; margin-bottom: 32px; }
-        .login-logo a { font-family: 'Fraunces', serif; font-weight: 700; font-size: 28px; color: var(--text); text-decoration: none; }
-        .login-logo a span { color: var(--accent); }
-        .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 48px 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.04); position: relative; overflow: hidden; }
-        .login-box::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), #E8784A, var(--accent)); }
-        .login-box h1 { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; }
-        .login-box p { font-size: 14px; color: var(--text-soft); margin-bottom: 28px; line-height: 1.6; }
-        .field { margin-bottom: 16px; }
-        .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
-        .field input { width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 12px; font-family: 'Outfit', sans-serif; font-size: 15px; color: var(--text); background: var(--cream); outline: none; transition: all 0.25s; }
-        .pw-wrap { position: relative; }
-        .pw-wrap input { padding-right: 48px; }
-        .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: none; cursor: pointer; color: #8a7f78; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
-        .pw-toggle:hover { color: var(--accent); }
-        .pw-toggle svg { width: 20px; height: 20px; }
-        .field input:focus { border-color: var(--accent); background: var(--card); box-shadow: 0 0 0 4px var(--accent-glow); }
-        .login-btn { width: 100%; margin-top: 8px; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 14px; font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; }
-        .login-btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
-        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .login-error { background: rgba(196,69,60,0.08); border: 1px solid rgba(196,69,60,0.2); color: var(--error); padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; display: none; }
-        .login-error.show { display: block; }
-        .login-footer { text-align: center; margin-top: 24px; font-size: 13px; color: var(--text-muted); }
-        .login-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
-        .login-link { text-align: right; margin-top: -8px; margin-bottom: 16px; }
-        .login-link a { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 500; cursor: pointer; }
-        .login-link a:hover { text-decoration: underline; }
-        .login-success { background: rgba(45,122,79,0.08); border: 1px solid rgba(45,122,79,0.2); color: var(--success); padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; display: none; }
-        .login-success.show { display: block; }
-        .login-back { text-align: center; margin-top: 16px; }
-        .login-back a { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600; cursor: pointer; }
-        @media (max-width: 480px) { .login-box { padding: 36px 24px; } }
+        @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
     </style>
 </head>
 <body>
+    <aside class="lado"><a href="index.html">lara dam</a><strong>Que bom te ver <em>por aqui.</em></strong></aside>
     <div class="login-wrapper">
-        <div class="login-logo"><a href="index.html">lara<span>.</span>dam</a></div>
         <div class="login-box">
-            <h1>Acesso restrito</h1>
-            <p>Faça login para acessar o painel.</p>
+            <h1>Entrar</h1>
+            <p>Use o e-mail e a senha do seu cadastro.</p>
             <div class="login-error" id="loginError"></div>
             <form id="loginForm">
                 <div class="field">
-                    <label>E-mail</label>
+                    <label for="loginEmail">E-mail</label>
                     <input type="email" id="loginEmail" required placeholder="seu@email.com" autocomplete="email">
                 </div>
                 <div class="field">
-                    <label>Senha</label>
+                    <label for="loginPassword">Senha</label>
                     <div class="pw-wrap">
                         <input type="password" id="loginPassword" required placeholder="Sua senha" autocomplete="current-password">
                         <button type="button" class="pw-toggle" id="pwToggle" aria-label="Mostrar senha" title="Mostrar senha">
@@ -93,10 +85,10 @@
                 <div class="login-error" id="recoveryError"></div>
                 <div class="login-success" id="recoverySuccess"></div>
                 <div class="field">
-                    <label>E-mail</label>
+                    <label for="recoveryEmail">E-mail</label>
                     <input type="email" id="recoveryEmail" required placeholder="seu@email.com" autocomplete="email">
                 </div>
-                <button type="button" class="login-btn" id="recoveryBtn">Enviar link de recuperacao</button>
+                <button type="button" class="login-btn" id="recoveryBtn">Enviar link de recuperação</button>
                 <div class="login-back"><a href="#" id="backToLogin">← Voltar ao login</a></div>
             </div>
         </div>
@@ -104,7 +96,7 @@
     </div>
 
 <script>
-    /* Processar confirmacao de email (PKCE flow) */
+    /* Processar confirmação de email (PKCE flow) */
     (async function() {
         const { sb } = Auth;
         if (!sb) return;
@@ -119,7 +111,7 @@
                 if (!error) {
                     const successEl = document.createElement('div');
                     successEl.className = 'login-success show';
-                    successEl.textContent = 'E-mail confirmado com sucesso! Agora faca login com sua senha.';
+                    successEl.textContent = 'E-mail confirmado com sucesso! Agora faça login com sua senha.';
                     document.getElementById('loginForm').prepend(successEl);
                     /* Limpar URL */
                     window.history.replaceState({}, '', 'login.html');
@@ -128,7 +120,7 @@
             } catch (e) {}
         }
 
-        /* Auto-redirect se ja logado */
+        /* Auto-redirect se já logado */
         try {
             const { data: { session } } = await sb.auth.getSession();
             if (session) {
@@ -200,14 +192,14 @@
                 redirectTo: 'https://creators.laradam.com/redefinir-senha.html'
             });
             if (error) throw error;
-            successEl.textContent = 'Se este e-mail estiver cadastrado, voce recebera um link para redefinir sua senha. Verifique sua caixa de entrada.';
+            successEl.textContent = 'Se este e-mail estiver cadastrado, você receberá um link para redefinir sua senha. Verifique sua caixa de entrada.';
             successEl.classList.add('show');
             btn.style.display = 'none';
         } catch (err) {
             errorEl.textContent = err.message || 'Erro ao enviar. Tente novamente.';
             errorEl.classList.add('show');
         } finally {
-            btn.textContent = 'Enviar link de recuperacao';
+            btn.textContent = 'Enviar link de recuperação';
             btn.disabled = false;
         }
     });
