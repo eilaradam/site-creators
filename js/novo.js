@@ -6,12 +6,12 @@
   document.documentElement.classList.add('nv');
   var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var AREAS = [
-    ['inicio', 'Escritório', ic('<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 8v8l9.5 5 9.5-5V8"/><path d="M12 13v8"/>'), [['escritorio', 'Escritório'], ['painel', 'Painel do dia']]],
-    ['instagram', 'Instagram', ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'), [['instagram', 'Números'], ['referencias', 'Referências'], ['carrossel', 'Carrossel'], ['instagram', 'Automações', 'automacoes'], ['url', 'Pauta', 'https://ugc.laradam.com/rotina'], ['url', 'Seguidores', 'seguidores/']]],
+    ['inicio', 'Escritório', ic('<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 8v8l9.5 5 9.5-5V8"/><path d="M12 13v8"/>'), [['escritorio', 'Escritório']]],
+    ['instagram', 'Instagram', ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'), [['instagram', 'Números'], ['referencias', 'Referências'], ['instagram', 'Automações', 'automacoes'], ['url', 'Pauta', 'https://ugc.laradam.com/rotina']]],
     ['publis', 'Publis', ic('<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'), [['conteudos', 'Entregas e pagamentos'], ['marcas', 'Marcas'], ['disparo', 'Disparo de e-mail'], ['roteiros', 'Roteiros'], ['robo', 'Robô']]],
     ['cursos', 'Cursos', ic('<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V17c3 2.5 9 2.5 12 0v-5.5"/>'), [['edicaoclaude', 'Aula de edição'], ['imersao', 'Imersão e alunas']]],
     ['agencia', 'Agência', ic('<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M17 4.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.600"/>'), [['creators', 'Creators'], ['candidaturas', 'Campanhas'], ['triagem', 'Triagem']]],
-    ['arquivo', 'Arquivo', ic('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v11h14V9M10 13h4"/>'), [['portfolio', 'Portfólio'], ['bio', 'Link na bio'], ['objetivos', 'Objetivos'], ['vibeturma', 'Vibe da turma'], ['direct', 'Direct'], ['aulabonus', 'Aula bônus'], ['turmavivo', 'Turma ao vivo'], ['imersaoblack', 'Imersão Black'], ['admin', 'Site']]]
+    ['arquivo', 'Arquivo', ic('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v11h14V9M10 13h4"/>'), [['portfolio', 'Portfólio'], ['bio', 'Link na bio'], ['objetivos', 'Objetivos'], ['vibeturma', 'Vibe da turma'], ['direct', 'Direct'], ['aulabonus', 'Aula bônus'], ['turmavivo', 'Turma ao vivo'], ['imersaoblack', 'Imersão Black'], ['admin', 'Site'], ['painel', 'Painel do dia'], ['carrossel', 'Carrossel'], ['url', 'Seguidores', 'seguidores/']]]
   ];
   var ultima = {}, area = AREAS[0];
 
@@ -84,6 +84,7 @@
   function marca(it) {
     nav.querySelectorAll('button').forEach(function (b) { var on = b.dataset.a === area[0]; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var box = document.querySelector('.nv-abas'); box.innerHTML = '';
+    box.style.display = area[3].length > 1 ? '' : 'none';
     area[3].forEach(function (x) {
       var el;
       if (x[0] === 'url') { el = document.createElement('a'); el.href = x[2]; el.target = '_blank'; el.rel = 'noopener'; el.textContent = x[1] + ' ↗'; }
@@ -103,6 +104,8 @@
     for (var i = 0; i < AREAS.length; i++) { var it = AREAS[i][3].find(function (x) { return x[0] === t && (x[2] || '') === j; }); if (it) { area = AREAS[i]; ultima[area[0]] = it; return marca(it); } }
   });
   document.addEventListener('DOMContentLoaded', function () {
+    /* abas que a Lara não usa: escondidas aqui, seguem no admin antigo */
+    ['ideias', 'pendentes', 'sorteio'].forEach(function (k) { var b = document.querySelector('.ig-subtab-btn[data-ig-sub="' + k + '"]'); if (b) b.style.display = 'none'; });
     var ab = document.createElement('div'); ab.className = 'nv-abas'; document.querySelector('.topbar').after(ab);
     var d = document.createElement('div'); d.className = 'dashboard'; d.id = 'tabReferencias'; document.querySelector('.app-content').appendChild(d);
   });

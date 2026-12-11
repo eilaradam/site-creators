@@ -709,7 +709,8 @@
                 if (e2) throw e2;
             }
             CODIGO = String(codigo).toUpperCase();
-            await carregarCadastro();
+            IDENT = { email, whatsapp };
+            await carregarCadastro({ ...(result.dados || {}), codigo_indicacao: codigo });
         } catch (err) {
             errorEl.textContent = err.message || 'Erro ao verificar. Tente novamente.';
             errorEl.classList.add('show');
@@ -720,21 +721,11 @@
         }
     });
 
-    async function carregarCadastro() {
-        if (!CODIGO) { mostrarEstado('verify'); return; }
+    /* Dados só abrem depois de confirmar e-mail + WhatsApp */
+    let IDENT = null;
+    async function carregarCadastro(c) {
+        if (!IDENT || !c) { mostrarEstado('verify'); return; }
         mostrarEstado('loading');
-        let c = null;
-        try {
-            if (!initSb()) throw new Error('Sem conexão com o Supabase.');
-            const { data, error } = await sb.rpc('creator_por_codigo', { p_codigo: CODIGO });
-            if (error) throw error;
-            c = Array.isArray(data) ? data[0] : data;
-        } catch (err) {
-            console.error('Erro ao carregar cadastro:', err);
-            mostrarErroCarregamento();
-            return;
-        }
-        if (!c) { mostrarEstado('invalid'); return; }
         creatorAtual = c;
         try { await preencherFormulario(c); }
         catch (err) { console.error('Erro ao preencher formulário:', err); }
@@ -755,7 +746,7 @@
             if (selectedNichos.length === 0) throw new Error('Selecione pelo menos 1 nicho do seu conteúdo.');
             if (!document.querySelector('input[name="tipo_creator"]:checked')) throw new Error('Selecione o tipo de creator.');
 
-            if (!CODIGO) throw new Error('Esse link não é válido. Abre de novo o link que chegou no seu e-mail.');
+            if (!IDENT) throw new Error('Confirme seu e-mail e WhatsApp de novo, por favor.');
 
             /* Upload foto de perfil (opcional: só se ela escolheu uma nova) */
             const fotoField = document.getElementById('fotoInput');
@@ -808,10 +799,12 @@
             };
             if (fotoUrl) dados.foto_perfil = fotoUrl;
 
-            /* Atualizar pelo código pessoal (campo vazio = a função mantém o que já tinha) */
-            const { data: ok, error } = await sb.rpc('atualizar_creator_por_codigo', { p_codigo: CODIGO, p_dados: dados });
+            /* Salvar com e-mail + WhatsApp confirmados (campo vazio mantém o que já tinha) */
+            const preenchidos = Object.fromEntries(Object.entries(dados).filter(([, v]) => v !== null && v !== undefined && v !== ''));
+            const { data: ok, error } = await sb.rpc('creator_update_self', { p_email: IDENT.email, p_whatsapp: IDENT.whatsapp, p_data: preenchidos });
             if (error) throw error;
-            if (ok !== true) throw new Error('Não achamos seu cadastro. Abre de novo o link que chegou no seu e-mail.');
+            if (!ok || ok.sucesso !== true) throw new Error((ok && ok.erro) || 'Não achamos seu cadastro. Recarrega a página e confirma de novo.');
+            if (preenchidos.whatsapp) IDENT.whatsapp = preenchidos.whatsapp;
             const codigoRef = (creatorAtual && creatorAtual.codigo_indicacao) || CODIGO;
 
             document.getElementById('formContent').style.display = 'none';

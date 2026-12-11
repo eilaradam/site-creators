@@ -1403,7 +1403,7 @@
             <button class="btn-logout" id="logoutBtn" type="button">Sair</button>
         </div>
     </aside>
-    <script src="js/novo.js?v=4"></script>
+    <script src="js/novo.js?v=5"></script>
     <div class="app-main">
         <header class="topbar">
             <button class="topbar-burger" id="sidebarToggle" type="button" aria-label="Abrir menu">
@@ -7758,7 +7758,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
         if (r.sobre_casa) rows += castingRow('Sobre a casa', castingEsc(r.sobre_casa));
         if (r.seguidores) rows += castingRow('Seguidores', castingEsc(CAND_SEG_MAP[r.seguidores] || r.seguidores));
         if (r.ja_afiliado) rows += castingRow('Já faz afiliado?', castingEsc(CAND_AFIL_MAP[r.ja_afiliado] || r.ja_afiliado));
-        if (r.portfolio) rows += castingRow('Portfólio', '<a href="' + castingEsc(r.portfolio) + '" target="_blank" style="color:var(--accent);font-weight:600;">abrir ↗</a>');
+        if (r.portfolio) rows += castingRow('Portfólio', '<a href="' + safeUrl(String(r.portfolio)) + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">abrir ↗</a>');
         return '<div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:12px;">'
             + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">'
             + '<div style="font-size:16px;font-weight:800;color:var(--text);">' + castingEsc(d.nome || '(sem nome)') + '</div>'
@@ -10765,7 +10765,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
                             </div>
                         </div>
                         <div class="col-card-actions">
-                            <button class="btn-delete" onclick="event.stopPropagation();deleteCreator('${c.id}', '${escapeHtml(c.nome).replace(/'/g, "\\'")}')">Excluir</button>
+                            <button class="btn-delete" data-nome="${escapeHtml(c.nome)}" onclick="event.stopPropagation();deleteCreator('${c.id}', this.dataset.nome)">Excluir</button>
                         </div>
                     </div>
                 </div>
@@ -10915,7 +10915,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
                 <td style="white-space:nowrap">
                     <button class="btn-toggle" onclick="toggleAluna('${a.id}', ${!a.ativo})">${a.ativo ? 'Desativar' : 'Ativar'}</button>
                     ${expirada ? `<button class="btn-toggle" style="margin-left:4px;background:var(--success);color:white;border-color:var(--success)" onclick="renovarAluna('${a.id}')">Renovar 1 ano</button>` : ''}
-                    <button class="btn-toggle" style="margin-left:4px;background:var(--error);color:white;border-color:var(--error)" onclick="deleteAluna('${a.id}', '${escapeHtml(a.nome)}')">Excluir</button>
+                    <button class="btn-toggle" style="margin-left:4px;background:var(--error);color:white;border-color:var(--error)" data-nome="${escapeHtml(a.nome)}" onclick="deleteAluna('${a.id}', this.dataset.nome)">Excluir</button>
                 </td>
             </tr>`;
         }).join('');
@@ -11289,7 +11289,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
                     <td style="padding:8px 12px;font-weight:500;">${escapeHtml(c.nome)}</td>
                     <td style="padding:8px 12px;color:var(--text-soft);">${escapeHtml(c.email)}</td>
                     <td style="padding:8px 12px;color:var(--text-muted);">${new Date(c.created_at).toLocaleDateString('pt-BR')}</td>
-                    <td style="padding:8px 12px;"><button class="btn-camp" style="padding:6px 14px;font-size:12px;" onclick="resendSingleWelcome('${c.id}','${escapeHtml(c.nome)}','${escapeHtml(c.email)}',this)">Reenviar</button></td>
+                    <td style="padding:8px 12px;"><button class="btn-camp" style="padding:6px 14px;font-size:12px;" data-nome="${escapeHtml(c.nome)}" data-email="${escapeHtml(c.email)}" onclick="resendSingleWelcome('${c.id}',this.dataset.nome,this.dataset.email,this)">Reenviar</button></td>
                 </tr>`).join('') + '</table>';
         } catch (err) {
             statusEl.innerHTML = `<span style="color:var(--error);font-size:13px;">Erro: ${escapeHtml(err.message)}</span>`;
