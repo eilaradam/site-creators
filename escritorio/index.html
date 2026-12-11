@@ -101,7 +101,7 @@ section>p{color:var(--mute);margin-bottom:20px}
 
 #aviso{padding:40px 0}html{overflow-x:clip}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0" integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB" crossorigin="anonymous"></script>
-<script src="../js/auth.js"></script><script src="chat.js?v=2"></script></head><body><main>
+<script src="../js/auth.js"></script><script src="chat.js?v=3"></script></head><body><main>
 <p id="aviso">Abrindo o escritório…</p>
 <div id="corpo" hidden>
 <div class="topo"><h1>Escritório</h1><div class="leg" id="leg"></div></div>
@@ -167,7 +167,7 @@ if(s.id=='publis'){q.push(ob(x+6,y+4,box(x+5.300,y+3.900,1,1,16,'#d9c9ac')+box(x
  const[a,b]=P(x+6.600,y+6.200);q.push(ob(x+6.600,y+6.200,`<g transform="translate(${a} ${b})"><path d="M0 0V-38M-9 4L0 -6L9 4" stroke="#26251f" stroke-width="2.500" fill="none"/><circle cx="0" cy="-50" r="13" fill="none" stroke="#f7ecc0" stroke-width="5" class="tela"/></g>`))}
 if(s.id=='insta'){q.push(planta(x+6.400,y+6));const[a,b]=P(x+6.7,y+3);q.push(ob(x+6.7,y+3,`<g transform="translate(${a} ${b})"><rect x="-17" y="-62" width="34" height="62" rx="7" fill="#26251f"/><rect x="-14" y="-58" width="28" height="52" rx="4" fill="#f6dfe5"/><g class="bal"><path d="M0 -22l-9 -9a5.500 5.500 0 0 1 9 -7a5.500 5.500 0 0 1 9 7z" fill="#a8324f"/></g></g>`))}
 if(s.id=='agencia')q.push(ob(x+3,y+4,box(x+2,y+4,3.200,1.600,13,'#fff')+box(x+2.500,y+4.400,.7,.5,1,'#C9D65A',13)+box(x+3.800,y+4.600,.7,.5,1,'#E5A9B9',13)),planta(x+6.400,y+.5),planta(x+6.500,y+6.200));
-if(s.id=='vida'){q.push(ob(x,y,pol([P(x+1.200,y+2),P(x+6,y+2),P(x+6,y+5.800),P(x+1.200,y+5.800)],'#e5a9b9')),ob(x+1.600,y+1,box(x+1.500,y+.8,4,.5,30,'#7A2740')+box(x+1.500,y+1.300,4,1.100,15,'#8f3350')+box(x+1.500,y+.8,.5,1.600,22,'#7A2740')+box(x+5.100,y+.8,.5,1.600,22,'#7A2740')),ob(x+3,y+4,box(x+2.800,y+3.800,1.500,1,9,'#fff')+box(x+3.100,y+4.050,.5,.35,1.500,'#C9D65A',9)),ob(x+6,y+3,box(x+6.300,y+3,.5,.9,26,'#C9D65A')+box(x+6.500,y+3.250,.08,.4,10,'#26251f',26)),planta(x+6.500,y+6.200),planta(x+6.600,y+.5))}
+if(s.id=='vida'){q.push(ob(x,y,pol([P(x+1.200,y+2),P(x+6,y+2),P(x+6,y+5.800),P(x+1.200,y+5.800)],'#e5a9b9')),ob(x+1.600,y+1,box(x+1.500,y+.8,4,.5,30,'#7A2740')+box(x+1.500,y+1.300,4,1.100,15,'#8f3350')+box(x+1.500,y+.8,.5,1.600,22,'#7A2740')+box(x+5.100,y+.8,.5,1.600,22,'#7A2740')),planta(x+6.600,y+.5))}
 return q};
 const seats=[[1.500,1.200],[4,1.200],[6.300,1.200],[1.500,4.300],[4,4.300],[6.300,4.300]];
 const ordem={cursos:[0,1,3,4],direcao:[0,1,3,4,2,5],publis:[0,1,3,4],insta:[0,1,3,4],agencia:[0,1]};
@@ -178,7 +178,7 @@ f+=pol([P(x,y,h1),P(x+W,y,h1),P(x+W,y),P(x,y)],mix(c,7))+pol([P(x,y,h2),P(x,y+PF
 if(r0){const jx=x+(s.id=='cursos'?4.300:4.600);f+=pol([P(jx,y,62),P(jx+2.400,y,62),P(jx+2.400,y,26),P(jx,y,26)],s.id=='cursos'?'#fff':'light-dark(#fffdf0,#1f2a35)');if(s.id=='cursos')f+=`<path d="M${P(jx+.3,y,50)}L${P(jx+1.700,y,50)}M${P(jx+.3,y,42)}L${P(jx+2,y,42)}M${P(jx+.3,y,34)}L${P(jx+1.200,y,34)}" stroke="#7A2740" stroke-width="2.500" stroke-linecap="round"/>`;else f+=`<path d="M${P(jx+1.200,y,62)}L${P(jx+1.200,y,26)}M${P(jx,y,44)}L${P(jx+2.400,y,44)}" stroke="${c}" stroke-width="3"/>`}
 if(s.id=='insta'||s.id=='cursos')f+=pol([P(x,y+2,58),P(x,y+3.300,58),P(x,y+3.300,30),P(x,y+2,30)],'#C9D65A')+pol([P(x,y+3.900,58),P(x,y+5.200,58),P(x,y+5.200,30),P(x,y+3.900,30)],'#E5A9B9');
 const[tx,ty]=r0?P(x+.35,y,48):P(x+.4,y+PF-.4);f+=`<text class="sn" transform="matrix(.894 .447 0 1 ${tx} ${ty})">${s.n}</text>`;
-const q=s.a.map((a,k)=>{const[sx,sy]=s.a.length>6?[[1.5,4,6.3][k%3],.8+2.2*(k/3|0)]:seats[(ordem[s.id]||[])[k]??k];return gente(a,x+sx,y+sy)}).concat(extra(s)).sort((a,b)=>a.o-b.o);
+const q=s.a.map((a,k)=>{const[sx,sy]=s.id=='vida'?[[1.500,4,6.300][k%3],3.700+2.300*(k/3|0)]:s.a.length>6?[[1.5,4,6.3][k%3],.8+2.2*(k/3|0)]:seats[(ordem[s.id]||[])[k]??k];return gente(a,x+sx,y+sy)}).concat(extra(s)).sort((a,b)=>a.o-b.o);
 o+=`<g data-s="${s.id}">${f}${q.map(z=>z.h).join('')}</g>`;topo+=q.map(z=>z.l||'').join('')});o+='';
 const[gx,gy]=P(2,15.700);o+=`<g transform="translate(${gx} ${gy})"><g class="gato"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".1"/><path class="rabo" d="M-11 -9q-9 -3 -7 -14" stroke="#26251f" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M-8 -3v5M-3 -3v5M4 -3v5M9 -3v5" class="dig1" stroke="#26251f" stroke-width="3" stroke-linecap="round"/><ellipse cx="0" cy="-8" rx="13" ry="7" fill="#26251f"/><circle cx="13" cy="-14" r="7" fill="#26251f"/><path d="M8 -18l1 -8l5 5zM14 -20l5 -5l1 8z" fill="#26251f"/><circle cx="13" cy="-15" r="1.200" fill="#C9D65A"/><circle cx="17" cy="-15" r="1.200" fill="#C9D65A"/></g></g>`;
 $('cena').innerHTML=o+topo;marca();longe()};

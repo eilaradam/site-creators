@@ -1,7 +1,7 @@
 /* Chat dos agentes do Escritório. Só desenho: quem confere o acesso e grava é a função agente-chat.
    Nada muda sem o Confirmar. */
 (() => {
-  const MEXE = ['Cobradora', 'Entregas', 'Pauta'], conversas = {};
+  const MEXE = ['Cobradora', 'Entregas', 'Pauta', 'Saúde', 'Sorriso', 'Beleza', 'Personal', 'Nutri', 'Casal'], conversas = {};
   let D = null, depois = null;
   const css = document.createElement('style');
   css.textContent = `.cv{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.cv-l{display:flex;flex-direction:column;gap:8px;max-height:min(56vh,460px);overflow-y:auto;padding:2px 2px 8px;overscroll-behavior:contain}
