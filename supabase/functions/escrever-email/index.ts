@@ -264,7 +264,7 @@ serve(async (req) => {
       formato === "followup" && quando ? "7) QUANDO ELA MANDOU O PRIMEIRO: " + quando : "",
     ].filter(Boolean).join("\n");
 
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await iaChat("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
@@ -364,7 +364,7 @@ serve(async (req) => {
     const contar = (lista: string[]) => lista.join(" ").split(/\s+/).filter(Boolean).length;
     if (formato === "email" && contar(paragrafos) > 205) {
       try {
-        const corte = await fetch("https://api.openai.com/v1/chat/completions", {
+        const corte = await iaChat("https://api.openai.com/v1/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_KEY}` },
           body: JSON.stringify({
@@ -412,3 +412,37 @@ serve(async (req) => {
     return json({ error: String((e as Error)?.message || e) }, 500);
   }
 });
+
+// ===== IA: Claude primeiro, OpenAI de reserva (10/12/2026) =====
+// Usa o credito mensal do plano Max da Lara (ANTHROPIC_API_KEY nos segredos). Recebe o mesmo pedido que ia
+// pra OpenAI e devolve no mesmo formato, entao o resto do codigo nao muda. Se o Claude falhar, vai pra OpenAI.
+// deno-lint-ignore no-explicit-any
+async function iaChat(url: string, init: any): Promise<Response> {
+  const chave = Deno.env.get("ANTHROPIC_API_KEY") || "";
+  if (chave) {
+    try {
+      const p = JSON.parse(init.body);
+      const querJson = p.response_format?.type === "json_object";
+      // deno-lint-ignore no-explicit-any
+      const de = (papel: string) => p.messages.filter((m: any) => m.role === papel).map((m: any) => String(m.content)).join("\n\n");
+      const sys = de("system") + (querJson ? "\n\nResponda SOMENTE com o JSON valido, comecando em { e terminando em }, sem nenhum texto antes ou depois." : "");
+      const modelo = /mini|nano/.test(String(p.model)) ? "claude-haiku-5-5" : "claude-sonnet-5-5";
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": chave, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: modelo, max_tokens: 8000, system: sys, messages: [{ role: "user", content: de("user") }] }),
+        signal: init.signal || AbortSignal.timeout(90_000),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        // deno-lint-ignore no-explicit-any
+        let t = (d.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("");
+        if (querJson) { t = t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1); JSON.parse(t); }
+        console.log("[ia] claude", modelo, d.usage?.input_tokens, d.usage?.output_tokens);
+        return new Response(JSON.stringify({ modelo, choices: [{ message: { role: "assistant", content: t } }] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      console.error("[ia] claude", r.status, (await r.text()).slice(0, 300));
+    } catch (e) { console.error("[ia] claude falhou:", (e as Error).message); }
+  }
+  return await fetch(url, init);
+}
