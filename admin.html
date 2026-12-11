@@ -1629,10 +1629,6 @@
             </div>
         </section>
 
-        <section class="pnl-sec">
-            <h3>📬 Caixa de entrada <span class="aside" id="pnlMailQuando"></span></h3>
-            <div class="pnl-linha" id="pnlMail"><div class="pnl-vazio">Carregando…</div></div>
-        </section>
     </div>
 </div>
 
@@ -2801,6 +2797,10 @@
     #tabInstagram .ov-srow .k{flex:1;font-size:13px;font-weight:600;color:var(--text);}
     #tabInstagram .ov-srow .v{font-size:15px;font-weight:800;color:var(--text);}
     #tabInstagram .tnum{font-variant-numeric:tabular-nums;}
+    #tabInstagram .estr-cx{background:#fff;border-radius:22px;padding:clamp(18px,3vw,30px);margin-bottom:20px;}
+    #tabInstagram .estr-top{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:15px;}
+    #tabInstagram .estr-top span{color:#55534E;flex:1;}
+    #tabInstagram .estr-top button{width:44px;height:44px;border-radius:50%;border:1px solid #D6D3C9;background:none;font-size:18px;cursor:pointer;color:#141414;}
     /* Card "Seu estrategista" (review IA da Visão geral) */
     #tabInstagram .ig-review-card{background:linear-gradient(135deg,#fff,#FFF6F1);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:16px;padding:18px 20px;margin-bottom:20px;box-shadow:var(--shadow-sm);}
     #tabInstagram .igr-loading{color:var(--text-muted);font-size:14px;padding:10px 2px;}
@@ -3457,7 +3457,7 @@
             <button class="ig-subtab-btn" data-ig-sub="roteiros" type="button">📜 Roteiros</button>
             <button class="ig-subtab-btn" data-ig-sub="automacoes" type="button">Automações</button>
             <button class="ig-subtab-btn" data-ig-sub="insights" type="button">Análises</button>
-            <button class="ig-subtab-btn" data-ig-sub="concorrencia" type="button">🏆 Concorrência</button>
+            <button class="ig-subtab-btn" data-ig-sub="concorrencia" type="button">💡 Inspirações</button>
             <button class="ig-subtab-btn" data-ig-sub="pendentes" type="button">📥 Responder</button>
             <!-- Reativado em 10/09/2026 pro sorteio da aula ao vivo da Turma 2. -->
             <button class="ig-subtab-btn" data-ig-sub="sorteio" type="button">🎲 Sorteio</button>
@@ -12212,14 +12212,26 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
         }, 60);
         if (sub === 'ideias' && !igIdeiasCarregado) { igIdeiasCarregado = true; igLoadIdeias(); }
         if (sub === 'insights' && !igInsightsLoaded) { igInsightsLoaded = true; igLoadInsights(); }
-        if (sub === 'concorrencia' && !igConcLoaded) { igConcLoaded = true; igLoadConcorrencia(); }
+        if (sub === 'concorrencia' && !igConcLoaded) { igConcLoaded = true; igLoadInspira(); }
         if (sub === 'roteiros' && !rotCarregado) { rotCarregado = true; rotLoad(); }
         igModeloCarregar();   /* qual IA escreve os roteiros */
         if (sub === 'pendentes' && !igPendLoaded) { igPendLoaded = true; igLoadPendentes(); }
         if (sub === 'sorteio' && !igSorteioLoaded) { igSorteioLoaded = true; igLoadSorteio(); }
     }
 
-    /* ── Aba Concorrência (métricas dos concorrentes) ── */
+    /* ── Aba Inspirações ── sem seguidores, ranking nem número: a Lara pediu. Só do que a pessoa fala,
+       o que saiu da bolha e a ideia pra ela. Os dados ficam na linha _inspiracoes da escritorio_agentes. */
+    async function igLoadInspira() {
+        const box = document.getElementById('igConcBox'); if (!box) return;
+        const { data, error } = await sb.from('escritorio_agentes').select('dados').eq('id', '_inspiracoes').maybeSingle();
+        if (error || !data) { box.innerHTML = '<p>Não consegui carregar. Recarregue a página.</p>'; return; }
+        const x = data.dados || {}, e = escapeHtml;
+        box.innerHTML = '<style>.insp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}.insp article{background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.45}.insp h4{font-size:19px;margin:0;letter-spacing:-.02em}.insp p{margin:0;color:#55534E}.insp .i{background:#FDF6CF;color:#141414;border-radius:14px;padding:14px 16px;margin-top:auto}.insp .i b{display:block;font-size:14px;font-weight:600;margin-bottom:2px}.insp a{color:#141414;font-weight:600;min-height:44px;display:inline-flex;align-items:center}</style><div class="insp">'
+            + (x.itens || []).map(p => '<article><h4>@' + e(p.quem) + '</h4><p>' + e(p.fala) + '</p><p style="color:#141414"><b>Saiu da bolha:</b> ' + e(p.bolha) + '</p><div class="i"><b>Pra você</b>' + e(p.ideia) + '</div>'
+                + (/^https:\/\/www\.instagram\.com\//.test(p.link || '') ? '<a href="' + e(p.link) + '" target="_blank" rel="noopener">Ver o post ↗</a>' : '') + '</article>').join('') + '</div>';
+    }
+
+    /* ── Aba Concorrência antiga (desligada em 10/12/2026, troca pela Inspirações) ── */
     let igConcLoaded = false;
     /* Snapshots crus, usados pelo calendário de postagem. */
     let igConcSnaps = [], igConcMePosts = [], igConcNomes = {};
@@ -13556,7 +13568,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
             (h < 5 ? 'Boa madrugada' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', Lara 👋';
         document.getElementById('pnlData').textContent =
             dias[dt.getDay()] + ', ' + dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' });
-        pnlAcoes(); pnlBriefings(); pnlEntregas(); pnlMail();
+        pnlAcoes(); pnlBriefings(); pnlEntregas();
     }
 
     /* ── bloco 1: o que precisa de você ── */
@@ -14026,50 +14038,11 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
     }
     function igRenderReview(d) {
         const box = document.getElementById('igReviewBox'); if (!box) return;
-        const pontos = (d.pontos || []).map(p => {
-            const t = IGR_TIPO[p.tipo] || IGR_TIPO.acao;
-            return '<div class="igr-p ' + t.cls + '"><span class="igr-ic">' + t.ic + '</span><span>' + escapeHtml(p.texto || '') + '</span></div>';
-        }).join('');
-        const nota = (d.nota != null && d.nota !== '') ? '<span class="igr-nota">' + escapeHtml(String(d.nota)) + '<i>/10</i></span>' : '';
-        const foco = d.foco_semana ? '<div class="igr-foco"><b>Foco da semana</b>' + escapeHtml(d.foco_semana) + '</div>' : '';
-        const rk = d.ranking || [];
-        const conc = rk.length ? '<div class="igr-conc"><div class="igr-conc-h">Você vs. concorrência<small>seguidores · % engajamento</small></div>'
-            + rk.map(r => {
-                const seg = (Number(r.followers) || 0).toLocaleString('pt-BR');
-                const tax = (r.taxa != null) ? (String(r.taxa).replace('.', ',') + '%') : '—';
-                const cat = r.categoria === 'referencia' ? '<span class="igr-cat ref">ref</span>' : (r.categoria === 'mentora' && !r.eu ? '<span class="igr-cat men">mentora</span>' : '');
-                return '<div class="igr-rrow' + (r.eu ? ' eu' : '') + '"><span class="igr-rnome">' + escapeHtml(r.nome || '') + cat + '</span><span class="igr-rseg">' + seg + '</span><span class="igr-rtax">' + tax + '</span></div>';
-            }).join('') + '</div>' : '';
-        // Fechado por padrao: e analise do perfil, nao precisa ficar a mostra sempre.
-        // Guardo do jeito que ela deixou.
-        let aberto = false;
-        try { aberto = localStorage.getItem('igEstrategistaAberto') === '1'; } catch (e) { }
-        box.innerHTML = '<div class="ig-review-card' + (aberto ? ' aberto' : '') + '" id="igReviewCard">'
-            + '<div class="igr-head" onclick="igReviewToggle()" title="Abrir/fechar a análise">'
-            + '<div class="igr-persona"><span class="igr-ava">📣</span><div><b>Seu estrategista</b><small>' + igReviewWhen(d.generated_at) + ' · @eilaradam' + (d.ai === false ? ' · modo básico' : '') + '</small></div></div>'
-            + '<div class="igr-right">' + nota + '<button class="igr-refresh" onclick="event.stopPropagation();igLoadReview(true)" title="Gerar de novo">↻</button>'
-            + '<span class="igr-abrir">ver análise</span><span class="igr-chev">▸</span></div></div>'
-            + '<div class="igr-body">'
-            + (d.abertura ? '<div class="igr-abertura">' + escapeHtml(d.abertura) + '</div>' : '')
-            + '<div class="igr-pontos">' + pontos + '</div>'
-            + igReviewLista('O que funcionou', d.funcionou)
-            + igReviewLista('O que travou', d.travou)
-            + igReviewLista('Próximos posts', (d.proximos_posts || []).map(p => (p.formato || '') + ': ' + (p.titulo || '') + '. “' + (p.gancho || '') + '”' + (p.porque ? ' ' + p.porque : '')))
-            + foco
-            + conc
-            + '</div></div>';
+        /* O visual vem pronto do servidor (ig-review, montarHtml), igual ao da ficha do Assessor no Escritório. */
+        box.innerHTML = '<div class="estr-cx"><div class="estr-top"><b>Seu estrategista</b><span>' + igReviewWhen(d.generated_at).replace('review de ', '') + '</span>'
+            + '<button type="button" onclick="igLoadReview(true)" aria-label="Pedir um recado novo" title="Pedir um recado novo">↻</button></div>'
+            + (d.html || '<p>' + escapeHtml(d.abertura || '') + '</p>') + '</div>';
     }
-    function igReviewLista(titulo, itens) {
-        if (!Array.isArray(itens) || !itens.length) return '';
-        return '<div class="igr-foco"><b>' + titulo + '</b>' + itens.map(t => '<div style="margin-top:6px">' + escapeHtml(String(t)) + '</div>').join('') + '</div>';
-    }
-    function igReviewToggle() {
-        const c = document.getElementById('igReviewCard'); if (!c) return;
-        const abre = !c.classList.contains('aberto');
-        c.classList.toggle('aberto', abre);
-        try { localStorage.setItem('igEstrategistaAberto', abre ? '1' : '0'); } catch (e) { }
-    }
-
     async function igLoadVisao() {
         igLoadReview();
         const box = document.getElementById('igVisaoBox'); if (!box || !igLeadsReady || igVisaoBusy) return;
