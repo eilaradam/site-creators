@@ -13,15 +13,82 @@
     }
     initSb();
 
+    /* ── Segundo fator: só pergunta pra quem já cadastrou um celular ── */
+    let pedindo = null;
+    function garantirCodigo() {
+        if (!pedindo) pedindo = conferirCodigo().finally(() => { pedindo = null; });
+        return pedindo;
+    }
+
+    async function conferirCodigo() {
+        const { data: nivel } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (nivel && nivel.currentLevel === 'aal2') return;
+        const { data: f, error } = await sb.auth.mfa.listFactors();
+        if (error) throw error;
+        if (!f.totp.length) return;
+        await pedirCodigo(f.totp);
+    }
+
+    /** Confere o código nos celulares cadastrados. Devolve true quando um deles aceita. */
+    async function testarCodigo(fatores, codigo) {
+        let falha = null;
+        for (const x of fatores) {
+            const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: x.id, code: codigo });
+            if (!error) return true;
+            if (error.code !== 'mfa_verification_failed' && !/invalid totp/i.test(error.message || '')) falha = error;
+        }
+        if (falha) throw falha;
+        return false;
+    }
+
+    function pedirCodigo(fatores) {
+        return new Promise((ok) => {
+            const d = document.createElement('div');
+            d.setAttribute('role', 'dialog');
+            d.setAttribute('aria-modal', 'true');
+            d.setAttribute('aria-labelledby', 'codigoTitulo');
+            d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;visibility:visible;background:#F1F0EA;color:#141414;display:grid;place-items:center;padding:24px;overflow:auto;font-family:"Be Vietnam Pro",system-ui,sans-serif';
+            d.innerHTML = '<form style="width:100%;max-width:360px;display:grid;gap:14px" novalidate>' +
+                '<h1 id="codigoTitulo" style="font:600 30px/1.15 inherit;font-family:inherit;letter-spacing:-.03em;margin:0">Seu código</h1>' +
+                '<label for="codigoMfa" style="font-size:15px;line-height:1.5;color:#5E5C55">Abra o app de códigos no celular e digite os 6 números.</label>' +
+                '<input id="codigoMfa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="width:100%;box-sizing:border-box;padding:16px;border:1px solid #DEDBD0;border-radius:12px;background:#fff;color:#141414;font:600 28px/1.2 inherit;font-family:inherit;letter-spacing:.2em;text-align:center">' +
+                '<p role="alert" style="margin:0;font-size:14px;color:#B3362D;min-height:20px"></p>' +
+                '<button type="submit" style="padding:15px;border:0;border-radius:12px;background:#141414;color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer">Confirmar</button>' +
+                '<button type="button" style="padding:8px;border:0;background:none;color:#5E5C55;font:400 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer">Sair</button></form>';
+            document.body.appendChild(d);
+            const campo = d.querySelector('input'), aviso = d.querySelector('p'), botao = d.querySelector('[type=submit]');
+            let ocupado = false;
+            async function enviar(e) {
+                if (e) e.preventDefault();
+                const codigo = campo.value.replace(/\D/g, '');
+                if (ocupado) return;
+                if (codigo.length !== 6) { aviso.textContent = 'São 6 números.'; return; }
+                ocupado = true; botao.textContent = 'Conferindo...'; aviso.textContent = '';
+                try {
+                    if (await testarCodigo(fatores, codigo)) { d.remove(); ok(); return; }
+                    aviso.textContent = 'Esse código não bateu. Espere o próximo e tente de novo.';
+                } catch (err) {
+                    aviso.textContent = 'Não consegui conferir agora. Espere um minuto e tente de novo.';
+                }
+                ocupado = false; botao.textContent = 'Confirmar'; campo.value = ''; campo.focus();
+            }
+            d.querySelector('form').addEventListener('submit', enviar);
+            campo.addEventListener('input', () => { aviso.textContent = ''; if (campo.value.replace(/\D/g, '').length === 6) enviar(); });
+            d.querySelector('[type=button]').addEventListener('click', logout);
+            campo.focus();
+        });
+    }
+
     /** Verifica sessão ativa. Retorna { session, user } ou redireciona para login. */
     async function checkAuth() {
-        if (!sb) { window.location.href = 'login.html'; return null; }
+        if (!sb) { window.location.href = '/login.html'; return null; }
         try {
             const { data: { session } } = await sb.auth.getSession();
-            if (!session) { window.location.href = 'login.html'; return null; }
-            return { session, user: session.user };
+            if (!session) { window.location.href = '/login.html'; return null; }
+            await garantirCodigo();
+            return { session: (await sb.auth.getSession()).data.session || session, user: session.user };
         } catch (err) {
-            window.location.href = 'login.html';
+            window.location.href = '/login.html';
             return null;
         }
     }
@@ -48,16 +115,16 @@
 
     /** Redireciona para o painel correto baseado no role. */
     function redirectByRole(role) {
-        if (role === 'admin') window.location.href = 'admin.html';
-        else if (role === 'aluna') window.location.href = 'painel.html';
-        else if (role === 'equipe') window.location.href = 'triagem.html';
-        else window.location.href = 'login.html';
+        if (role === 'admin') window.location.href = '/admin.html';
+        else if (role === 'aluna') window.location.href = '/painel.html';
+        else if (role === 'equipe') window.location.href = '/triagem.html';
+        else window.location.href = '/login.html';
     }
 
     /** Faz logout e redireciona. */
     async function logout() {
         if (sb) await sb.auth.signOut({ scope: 'local' });
-        window.location.href = 'login.html';
+        window.location.href = '/login.html';
     }
 
     /** Login com email e senha. Retorna { user, role } ou throw Error. */
@@ -68,6 +135,7 @@
             if (error.message === 'Invalid login credentials') throw new Error('E-mail ou senha incorretos.');
             throw error;
         }
+        await garantirCodigo();
         let role;
         try {
             role = await getRole();
@@ -83,18 +151,6 @@
         return { user: data.user, role };
     }
 
-    /** Cria um novo Supabase client (para signUp sem perder sessão do admin). */
-    function createSignupClient() {
-        return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-            auth: {
-                storageKey: 'sb-signup-token',
-                persistSession: false,
-                autoRefreshToken: false,
-                detectSessionInUrl: false
-            }
-        });
-    }
-
     window.Auth = {
         sb,
         SUPABASE_URL,
@@ -105,6 +161,6 @@
         redirectByRole,
         logout,
         login,
-        createSignupClient
+        garantirCodigo
     };
 })();

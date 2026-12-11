@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segurança · Lara Dam</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0" integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB" crossorigin="anonymous"></script>
+<script src="/js/auth.js?v=2"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;background:#F1F0EA;color:#141414;-webkit-font-smoothing:antialiased}
+main{max-width:620px;margin:auto;padding:40px 24px 80px}
+[hidden]{display:none!important}
+a.volta{color:#5E5C55;font-size:14px;text-decoration:none}
+h1{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin:20px 0 6px}
+h2{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.sub{color:#5E5C55;margin-bottom:28px}
+.linha{display:flex;gap:16px;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:10px}
+.linha small{display:block;color:#5E5C55;font-size:14px}
+.linha.sim{background:#FDF6CF}
+button{font:600 15px 'Be Vietnam Pro',system-ui,sans-serif;border-radius:12px;border:0;padding:12px 18px;background:#141414;color:#fff;cursor:pointer;white-space:nowrap}
+button.leve{background:none;color:#5E5C55;font-weight:400;text-decoration:underline;padding:8px 0}
+button:disabled{opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #141414;outline-offset:3px}
+#montar{background:#fff;border-radius:20px;padding:26px 24px;margin-top:18px}
+ol{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:22px}
+li b{display:block;margin-bottom:8px}
+#qr{width:208px;height:208px;display:block;background:#fff}
+.chave{font:600 15px/1.6 ui-monospace,Menlo,monospace;word-break:break-all;background:#F1F0EA;border-radius:10px;padding:10px 12px;margin:8px 0}
+summary{cursor:pointer;font-size:14px;color:#5E5C55}
+details a{color:#141414}
+input{width:100%;max-width:240px;padding:14px;border:1px solid #DEDBD0;border-radius:12px;font:600 24px 'Be Vietnam Pro',sans-serif;letter-spacing:.18em;text-align:center}
+.aviso{min-height:22px;font-size:14px;color:#B3362D;margin:10px 0}
+@media(max-width:480px){.linha{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<a class="volta" href="/admin.html">← Admin</a>
+<h1>Segurança</h1>
+<p class="sub" id="sub">Abrindo…</p>
+<div id="lista"></div>
+<p class="aviso" id="erro" role="alert"></p>
+<section id="montar" hidden>
+<h2 id="mTitulo"></h2>
+<ol>
+<li><b>1. Abra a câmera do celular e aponte aqui</b><img id="qr" alt="QR code para o app de códigos">
+<details><summary>Estou pelo próprio celular</summary><p style="margin-top:8px"><a id="abre">Abrir no app de códigos</a></p><p style="font-size:14px;margin-top:8px">Ou copie esta chave:</p><div class="chave" id="chave"></div></details></li>
+<li><b>2. Salve em Senhas (iPhone) ou no Google Authenticator</b><span style="color:#5E5C55">Se o app perguntar a conta, escolha o admin Lara Dam.</span></li>
+<li><b>3. Digite os 6 números que apareceram</b><form id="form"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="Código de 6 números"><p class="aviso" id="erroCodigo" role="alert"></p><button id="ligar">Ligar</button> &nbsp; <button type="button" class="leve" id="cancela">Cancelar</button></form></li>
+</ol>
+</section>
+</main>
+<script>
+(async () => {
+  const $ = (i) => document.getElementById(i), NOMES = ['Celular da Lara', 'Celular da Isa'];
+  const quem = await Auth.checkAuth().catch(() => null);
+  if (!quem) return;
+  if (await Auth.getRole().catch(() => null) !== 'admin') { location.href = '/login.html'; return; }
+  const mfa = Auth.sb.auth.mfa;
+  let atual = null;
+
+  async function pinta() {
+    const { data, error } = await mfa.listFactors();
+    if (error) { $('sub').textContent = ''; $('erro').textContent = 'Não consegui abrir. Recarregue a página.'; return; }
+    const tem = data.totp;
+    $('sub').textContent = tem.length ? 'Entrar no admin pede senha e código.' : 'Além da senha, o admin vai pedir um código do celular.';
+    $('lista').innerHTML = NOMES.map((n, i) => {
+      const f = tem.find((x) => x.friendly_name === n), espera = i === 1 && !tem.length;
+      return `<div class="linha${f ? ' sim' : ''}"><div><strong>${n}</strong><small>${f ? 'Ligado' : i ? 'Reserva, se o da Lara sumir' : 'Comece por este'}</small></div>${f ? `<button class="leve" data-tira="${f.id}">Remover</button>` : `<button data-liga="${n}"${espera ? ' disabled' : ''}>Cadastrar</button>`}</div>`;
+    }).join('');
+  }
+
+  $('lista').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('erro').textContent = '';
+    if (b.dataset.tira) {
+      if (!confirm('Remover este celular? Ele deixa de gerar o código do admin.')) return;
+      b.disabled = true;
+      const { error } = await mfa.unenroll({ factorId: b.dataset.tira });
+      if (error) $('erro').textContent = 'Não consegui remover. Saia, entre de novo e tente.';
+      return pinta();
+    }
+    b.disabled = true;
+    const nome = b.dataset.liga, l = await mfa.listFactors();
+    for (const x of ((l.data && l.data.all) || []).filter((x) => x.status === 'unverified')) await mfa.unenroll({ factorId: x.id });
+    const { data, error } = await mfa.enroll({ factorType: 'totp', friendlyName: nome, issuer: 'Admin Lara Dam' });
+    b.disabled = false;
+    if (error) { $('erro').textContent = 'Não consegui começar. Recarregue a página e tente de novo.'; return; }
+    atual = data.id;
+    $('mTitulo').textContent = nome; $('qr').src = data.totp.qr_code; $('abre').href = data.totp.uri; $('chave').textContent = data.totp.secret;
+    $('codigo').value = ''; $('erroCodigo').textContent = '';
+    $('montar').hidden = false; $('montar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  function fecha() { atual = null; $('montar').hidden = true; $('qr').removeAttribute('src'); $('abre').removeAttribute('href'); $('chave').textContent = ''; }
+  $('cancela').addEventListener('click', async () => { const id = atual; fecha(); if (id) await mfa.unenroll({ factorId: id }); });
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const codigo = $('codigo').value.replace(/\D/g, '');
+    if (codigo.length !== 6) { $('erroCodigo').textContent = 'São 6 números.'; return; }
+    $('ligar').disabled = true;
+    const { error } = await mfa.challengeAndVerify({ factorId: atual, code: codigo });
+    $('ligar').disabled = false;
+    if (error) { $('erroCodigo').textContent = 'Esse código não bateu. Espere o próximo e tente de novo.'; $('codigo').value = ''; return; }
+    fecha(); await pinta();
+  });
+  pinta();
+})();
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0" integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB" crossorigin="anonymous"></script>
-    <script src="js/auth.js"></script>
+    <script src="js/auth.js?v=2"></script>
     <style>
         :root { --text:#141414; --text-soft:#5E5C55; --text-muted:#85827A; --border:#DEDBD0; --bg:#F1F0EA; --cream:#FDF6CF; --card:#fff; --accent:#141414; --success:#2D6A48; --error:#B3362D; }
         * { margin:0; padding:0; box-sizing:border-box; }
@@ -155,6 +155,7 @@
             btn.disabled = true;
 
             try {
+                await Auth.garantirCodigo();
                 const { error } = await sb.auth.updateUser({ password: newPw });
                 if (error) throw error;
                 document.getElementById('formState').style.display = 'none';
