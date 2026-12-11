@@ -6418,7 +6418,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
                 if (pulo) setTimeout(() => igSetSub(pulo), 0);
             }
             if (target === 'bio' && window.loadBioEditor) window.loadBioEditor();
-            if (target === 'escritorio') { const f = document.getElementById('escritorioFrame'); if (!f.getAttribute('src')) f.src = 'escritorio/'; }
+            if (target === 'escritorio') { const f = document.getElementById('escritorioFrame'); if (!f.getAttribute('src')) f.src = 'escritorio/?v=' + Date.now(); }
             if (target === 'objetivos') objLoad();
             if (target === 'carrossel') carLoad();
         });
