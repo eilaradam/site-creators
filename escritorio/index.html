@@ -125,7 +125,7 @@ section>p{color:var(--mute);margin-bottom:20px}
 .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dias>div{background:var(--card);border-radius:12px;padding:8px;min-height:96px;display:flex;flex-direction:column;gap:4px;font-size:12px}
 .dias>div.hj{box-shadow:inset 0 0 0 2px var(--ink)}.dias b{font-size:13px}
-.dias span{background:var(--areia);border-radius:6px;padding:3px 6px;line-height:1.3}.dias span.pg{background:var(--creme)}.dias span.ag{background:light-dark(#f6dcd8,#4a2a26)}
+.dias span{display:block;background:var(--areia);border-radius:6px;padding:3px 6px;line-height:1.3;overflow-wrap:normal;word-break:normal}.dias span.pg{background:var(--creme)}.dias span.ag{background:light-dark(#f6dcd8,#4a2a26)}
 .grafico{background:var(--card);border-radius:18px;padding:14px 16px}
 .barras{display:flex;gap:6px;align-items:end;height:130px}.barras>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:end}
 .barras .par{display:flex;gap:3px;align-items:end;flex:1;width:100%;justify-content:center}.barras .par i{width:38%;max-width:18px;border-radius:4px 4px 0 0;display:block}
@@ -308,9 +308,11 @@ $('hoje').innerHTML=`<h2>Hoje</h2><div class="chips">${it.slice(0,5).map(([k,t])
 <div class="meta"><div><b>Cofrinho de ${new Date().toLocaleDateString('pt-BR',{month:'long',timeZone:'America/Sao_Paulo'})}</b><span>${mm?R(mm.entrou)+' de '+R(meta):'chega hoje às 23h'}</span></div><i><b style="width:${mm?Math.min(100,mm.entrou/meta*100):0}%"></b></i><small>${mm?'Tudo que entrou nos bancos no mês. '+(mm.entrou>=meta?'Meta batida!':'Faltam '+R(meta-mm.entrou)+'.'):'O banco manda o número na sincronização das 23h.'}</small></div>
 ${pl?`<div class="meta ap"><div><b>Aprovações</b><span>${pl.aprovacoes} de ${pl.meta}</span></div><i><b style="width:${Math.min(100,pl.aprovacoes/pl.meta*100)}%"></b></i><small>Faltam ${Math.max(0,pl.meta-pl.aprovacoes)} até ${limpo(pl.ate_txt||'janeiro')}. Contado em ${dia(pl.em)}.</small></div>`:''}`};
 const semana=()=>{const h=hojeD(),dd=[...Array(7)].map((_,k)=>new Date(Date.now()+k*864e5).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})),ev={};dd.forEach(d=>ev[d]=[]);
-const ano=h.slice(0,4),poe=(d,t,c,k)=>{if(ev[d]&&ev[d].length<4&&!ev[d].some(e=>e[0]==t))ev[d].push([t,c,k])};
+const ano=h.slice(0,4),poe=(d,t,c,k)=>{if(ev[d]&&ev[d].length<5&&!ev[d].some(e=>e[0]==t))ev[d].push([t,c,k])};
 todos().forEach(a=>(a[5]||[[a[0]]]).forEach(m=>{const i=a[5]?um(m):{txt:a[3]};const t=tira(i.txt);for(const g of t.matchAll(/(\d{1,2})\/(\d{2})/g)){let y=+ano;if(+g[2]<+h.slice(5,7)-6)y++;const d=y+'-'+g[2]+'-'+g[1].padStart(2,'0');const frase=t.split(/[.;]/).find(f=>f.includes(g[0]))||t;let fr=frase.replace(g[0],'').replace(/[\s,]+$/,'').trim();if(/próximo/i.test(fr)&&fr.length<24)fr='próximo post';poe(d,(m[0]==a[0]?'':m[0]+': ')+fr,i.st=='ajuda'?'ag':'',a[0])}}));
 obsAb().forEach(o=>poe(o.vence,o.nome+' '+R(o.valor),'pg','Dinheiro'));
+obsAb().filter(o=>o.vence<h).forEach(o=>poe(h,'Atrasada: '+o.nome+' '+R(o.valor),'ag','Dinheiro'));
+todos().forEach(a=>(a[5]||[[a[0]]]).forEach(m=>{const i=a[5]?um(m):{st:a.st,txt:a[3]};if(i.st!='ajuda')return;const t=tira(i.txt);const ds=[...t.matchAll(/(\d{1,2})\/(\d{2})/g)].map(g=>ano+'-'+g[2]+'-'+g[1].padStart(2,'0'));if(ds.some(d=>ev[d]))return;poe(h,m[0]+': '+(t.split(/(?<=\.)\s/)[0]||t),'ag',a[0])}));
 $('semana').innerHTML=`<h3>Próximos 7 dias</h3><div class="dias">${dd.map(d=>{const w=new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');return`<div class="${d==h?'hj':''}"><b>${d==h?'Hoje':w} ${dia(d)}</b>${ev[d].map(([t,c])=>`<span class="${c}">${limpo(t.length>48?t.slice(0,46)+'…':t)}</span>`).join('')}</div>`}).join('')}</div>`};
 const grafico=()=>{const x=D.vivo._dinheiro&&D.vivo._dinheiro.dados||{},ms=x.meses||[];if(!ms.length){$('grafico').innerHTML='<h3>Entrou e saiu</h3><p class="ob" style="font-size:13px">O gráfico aparece depois da sincronização do banco das 23h.</p>';return}
 const mx=Math.max(...ms.map(m=>Math.max(m.entrou,m.saiu)),1),nm=m=>new Date(m.mes+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
