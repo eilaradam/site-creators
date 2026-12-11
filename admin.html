@@ -1403,6 +1403,7 @@
             <button class="btn-logout" id="logoutBtn" type="button">Sair</button>
         </div>
     </aside>
+    <script src="js/novo.js?v=1"></script>
     <div class="app-main">
         <header class="topbar">
             <button class="topbar-burger" id="sidebarToggle" type="button" aria-label="Abrir menu">
@@ -6318,6 +6319,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
         try {
             let savedTab = localStorage.getItem('adminActiveTab');
             if (savedTab === 'negociando') savedTab = 'marcas'; // a aba foi fundida na de Marcas
+            if (window.ADMIN_NOVO) savedTab = 'escritorio';
             const tabEl = savedTab ? document.querySelector('.tab[data-tab="' + savedTab + '"]') : null;
             /* se a aba salva saiu da barra (agenda, visão geral, propostas), cai no Painel */
             if (tabEl) tabEl.click();
