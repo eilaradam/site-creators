@@ -125,6 +125,7 @@ function alerta(){av.hidden=false;av.textContent='Não consegui salvar. Recarreg
 document.getElementById('secoes').innerHTML=D.secoes;
 document.getElementById('corpo').hidden=false;av.hidden=true;
 iniciar(D);
+fetch('https://ugc.laradam.com/api/escritorio',{mode:'no-cors'}).catch(()=>{});
 }catch(e){console.error(e);av.hidden=false;av.textContent='Não consegui abrir o escritório. Recarregue a página.'}
 })();
 function iniciar(D){
