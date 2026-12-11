@@ -15915,7 +15915,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
         } catch (e) { /* sem status ainda */ }
         // chip das entregas (clicável -> tela de Entregas)
         const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-        const { data, error } = await sb.from('ig_deliveries').select('status').gte('ts', since);
+        const { data, error } = await sb.from('ig_deliveries').select('status').neq('tipo', 'follow_check').gte('ts', since);
         if (!error) {
             const total = (data || []).length;
             const fails = (data || []).filter(d => d.status === 'erro').length;
@@ -15930,7 +15930,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
         document.getElementById('igLogModal').style.display = 'flex';
         const list = document.getElementById('igLogList');
         list.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted);">Carregando...</div>';
-        const { data, error } = await sb.from('ig_deliveries').select('*').order('ts', { ascending: false }).limit(100);
+        const { data, error } = await sb.from('ig_deliveries').select('*').neq('tipo', 'follow_check').order('ts', { ascending: false }).limit(100);
         if (error) { list.innerHTML = '<div style="color:var(--error);padding:16px;">Erro: ' + escapeHtml(error.message) + '</div></div>'; return; }
         igLogRows = data || [];
         igRenderLog();
@@ -15943,7 +15943,7 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
             list.innerHTML = '<div class="ig-empty"><div class="em">' + (igLogFilter === 'erro' ? '🎉' : '📭') + '</div><h4>' + (igLogFilter === 'erro' ? 'Nenhuma falha' : 'Nenhuma entrega ainda') + '</h4><p>' + (igLogFilter === 'erro' ? 'Tudo entregue por aqui.' : 'Quando o sistema enviar uma mensagem, ela aparece aqui.') + '</p></div>';
             return;
         }
-        const tipoLabel = { text: 'mensagem', link: 'link', flow: 'passo', image: 'imagem', audio: 'áudio', video: 'vídeo', file: 'PDF' };
+        const tipoLabel = { text: 'mensagem', link: 'link', flow: 'passo', broadcast: 'disparo', image: 'imagem', audio: 'áudio', video: 'vídeo', file: 'PDF' };
         const canalLabel = { private_reply: 'resposta a comentário', dm: 'DM', scheduled: 'agendado' };
         list.innerHTML = '<div style="border:1px solid var(--border);border-radius:12px;overflow:auto;"><table><thead><tr><th>Quando</th><th>Automação</th><th>Tipo</th><th>Status</th></tr></thead><tbody>'
             + rows.map(r => '<tr>'
@@ -15952,9 +15952,11 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
                 + '<td>' + (tipoLabel[r.tipo] || r.tipo || '') + '</td>'
                 + '<td>' + (r.status === 'ok'
                     ? '<span style="color:var(--success);font-weight:700;">✅ entregue</span>'
+                    : (r.status === 'na_fila'
+                        ? '<span style="color:var(--text-muted);">⏳ na fila</span>'
                     : (r.status === 'cancelado'
                         ? '<span style="color:var(--text-muted);">⊘ cancelado</span>'
-                        : '<span style="color:var(--error);font-weight:700;">❌ falhou</span>' + (r.motivo ? '<div style="font-size:11px;color:var(--text-muted);white-space:normal;max-width:240px;">' + escapeHtml(r.motivo) + '</div>' : ''))) + '</td>'
+                        : '<span style="color:var(--error);font-weight:700;">❌ falhou</span>' + (r.motivo ? '<div style="font-size:11px;color:var(--text-muted);white-space:normal;max-width:240px;">' + escapeHtml(r.motivo) + '</div>' : '')))) + '</td>'
                 + '</tr>').join('')
             + '</tbody></table></div>';
     }
