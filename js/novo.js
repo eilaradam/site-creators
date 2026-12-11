@@ -1,7 +1,7 @@
-/* ADMIN NOVO (prévia): só liga com admin.html?novo=1. Reorganiza o menu em 6 áreas por cima das
+/* ADMIN NOVO: padrão desde 10/12/2026; admin.html?antigo=1 abre o antigo. Reorganiza o menu em 6 áreas por cima das
    telas que já existem; nada do admin antigo muda. Carregado logo depois da barra lateral. */
 (function () {
-  if (!/[?&]novo=1/.test(location.search)) return;
+  if (/[?&]antigo=1/.test(location.search)) return;
   window.ADMIN_NOVO = true;
   document.documentElement.classList.add('nv');
   var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
@@ -73,7 +73,7 @@
   barra.after(nav);
   /* aba nova: precisa existir antes do script principal registrar os cliques */
   var fake = document.createElement('button'); fake.className = 'tab'; fake.type = 'button'; fake.hidden = true; fake.dataset.tab = 'referencias'; barra.appendChild(fake);
-  var volta = document.createElement('a'); volta.href = 'admin.html'; volta.className = 'nv-volta'; volta.textContent = 'Voltar pro antigo';
+  var volta = document.createElement('a'); volta.href = 'admin.html?antigo=1'; volta.className = 'nv-volta'; volta.textContent = 'Ver o antigo';
   document.querySelector('.sidebar-foot').appendChild(volta);
 
   function acha(t, jump) {
