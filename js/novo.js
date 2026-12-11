@@ -9,7 +9,7 @@
     ['inicio', 'Escritório', ic('<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 8v8l9.5 5 9.5-5V8"/><path d="M12 13v8"/>'), [['escritorio', 'Escritório'], ['painel', 'Painel do dia']]],
     ['instagram', 'Instagram', ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'), [['instagram', 'Números'], ['referencias', 'Referências'], ['carrossel', 'Carrossel'], ['instagram', 'Automações', 'automacoes'], ['url', 'Pauta', 'https://ugc.laradam.com/rotina'], ['url', 'Seguidores', 'seguidores/']]],
     ['publis', 'Publis', ic('<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'), [['conteudos', 'Entregas e pagamentos'], ['marcas', 'Marcas'], ['disparo', 'Disparo de e-mail'], ['roteiros', 'Roteiros'], ['robo', 'Robô']]],
-    ['cursos', 'Cursos', ic('<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V17c3 2.5 9 2.5 12 0v-5.5"/>'), [['edicaoclaude', 'Turma 5'], ['imersao', 'Imersão e alunas']]],
+    ['cursos', 'Cursos', ic('<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V17c3 2.5 9 2.5 12 0v-5.5"/>'), [['edicaoclaude', 'Aula de edição'], ['imersao', 'Imersão e alunas']]],
     ['agencia', 'Agência', ic('<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M17 4.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.600"/>'), [['creators', 'Creators'], ['candidaturas', 'Campanhas'], ['triagem', 'Triagem']]],
     ['arquivo', 'Arquivo', ic('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v11h14V9M10 13h4"/>'), [['portfolio', 'Portfólio'], ['bio', 'Link na bio'], ['objetivos', 'Objetivos'], ['vibeturma', 'Vibe da turma'], ['direct', 'Direct'], ['aulabonus', 'Aula bônus'], ['turmavivo', 'Turma ao vivo'], ['imersaoblack', 'Imersão Black'], ['admin', 'Site']]]
   ];
@@ -45,7 +45,7 @@
   html.nv .capa .ig-hchip,html.nv .capa-abas button,html.nv .capa .subnav-btn,html.nv .capa .bio-subbtn,html.nv .capa .admin-subtab-btn,html.nv .capa .pf-range-btn{background:#fff;border:1px solid #D6D3C9;color:#141414}
   html.nv .capa-abas button.active,html.nv .capa .bio-subbtn.active,html.nv .capa .admin-subtab-btn.active,html.nv .capa .pf-range-btn.active{background:#141414;border-color:#141414;color:#fff}
   html.nv .capa-abas button:not(.active){color:#141414!important}html.nv .capa-abas .ig-subtab-btn[data-ig-sub=automacoes]{display:none}
-  html.nv .subnav{display:none}
+  html.nv .subnav,html.nv .capa .capa-abas:has(.subnav-btn){display:none!important}
   html.nv .dashboard{padding-top:20px}html.nv #tabEscritorio{padding:0}
   .nv-volta{display:block;text-align:center;font-size:14px;color:#55534E;padding:10px}
   .nv-ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
