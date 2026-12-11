@@ -86,5 +86,5 @@
     f.onsubmit = ev => { ev.preventDefault(); const t = i.value; if (!t.trim() || c.indo) return; i.value = ''; c.rascunho = ''; falar(n, t); };
     f.append(i, e); cx.append(f); lista.scrollTop = lista.scrollHeight; if (foco) i.focus({ preventScroll: true });
   }
-  window.Conversa = { montar(det, n, dados, aoMudar) { D = dados; depois = aoMudar; const cx = el('div', 'cv'); cx.dataset.n = n; det.querySelector('.fich > div').append(cx); pintar(n); } };
+  window.Conversa = { montar(det, n, dados, aoMudar, alvo) { D = dados; depois = aoMudar; const cx = el('div', 'cv'); cx.dataset.n = n; (alvo || det.querySelector('.fich > div')).append(cx); pintar(n); } };
 })();
