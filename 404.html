@@ -358,8 +358,9 @@
                 if (slug && window.supabase) {
                     try {
                         var sb = window.supabase.createClient(SB_URL, SB_KEY);
-                        var res = await sb.from('propostas').select('cliente,nicho,data_envio,conteudo').eq('slug', slug).maybeSingle();
-                        prop = res && res.data ? res.data : null;
+                        var res = await sb.rpc('proposta_por_slug', { p_slug: slug });
+                        prop = res && !res.error && res.data ? (Array.isArray(res.data) ? res.data[0] : res.data) || null : null;
+                        if (res && res.error) { res = await sb.from('propostas').select('cliente,nicho,data_envio,conteudo').eq('slug', slug).maybeSingle(); prop = res && res.data ? res.data : null; }
                     } catch (e) { prop = null; }
                 }
                 document.getElementById('appLoading').style.display = 'none';
