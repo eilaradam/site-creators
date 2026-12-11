@@ -51,7 +51,7 @@
             d.innerHTML = '<form style="width:100%;max-width:360px;display:grid;gap:14px" novalidate>' +
                 '<h1 id="codigoTitulo" style="font:600 30px/1.15 inherit;font-family:inherit;letter-spacing:-.03em;margin:0">Seu código</h1>' +
                 '<label for="codigoMfa" style="font-size:15px;line-height:1.5;color:#5E5C55">Abra o app de códigos no celular e digite os 6 números.</label>' +
-                '<input id="codigoMfa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="width:100%;box-sizing:border-box;padding:16px;border:1px solid #DEDBD0;border-radius:12px;background:#fff;color:#141414;font:600 28px/1.2 inherit;font-family:inherit;letter-spacing:.2em;text-align:center">' +
+                '<input id="codigoMfa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="width:100%;box-sizing:border-box;padding:16px;border:1px solid #DEDBD0;border-radius:12px;background:#fff;color:#141414;max-width:none;font:600 28px/1.2 inherit;font-family:inherit;letter-spacing:.2em;text-align:center">' +
                 '<p role="alert" style="margin:0;font-size:14px;color:#B3362D;min-height:20px"></p>' +
                 '<button type="submit" style="padding:15px;border:0;border-radius:12px;background:#141414;color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer">Confirmar</button>' +
                 '<button type="button" style="padding:8px;border:0;background:none;color:#5E5C55;font:400 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer">Sair</button></form>';
