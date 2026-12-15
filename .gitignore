@@ -8,3 +8,7 @@ robo-edicao/titulos/public/
 
 # o robô de edição mora só no Mac (não é mais atualizado pelo site)
 robo-edicao/
+
+# arquivos internos do banco nunca vão pro site público
+*.sql
+*.sql.bak
