@@ -144,7 +144,7 @@ function monta(){
   <div class="num"><small>Aprovações</small><b>${pl?pl.aprovacoes:'–'} <span style="font-size:.55em;color:var(--mute)">de ${pl?pl.meta:200}</span></b><div class="bar"><i style="width:${pl?Math.min(100,pl.aprovacoes/pl.meta*100):0}%"></i></div><small>até ${pl?limpo(pl.ate_txt):'janeiro'}</small></div>
   <div class="num"><small>Pra receber</small><b>${rec?limpo(rec[0]):'–'}</b><small>atrasado, pra cobrar</small></div>`;
   /* robôs: o que roda sozinho */
-  const tec=Object.values(vivo).filter(w=>!w.id.startsWith('_')&&!VIDA.includes(w.id)&&!['Entregas','Cobradora','Chefe'].includes(w.id)).sort((a,b)=>(a.estado=='ajuda'?0:1)-(b.estado=='ajuda'?0:1));
+  const tec=Object.values(vivo).filter(w=>!w.id.startsWith('_')&&Date.now()-new Date(w.rodou_em)<36*36e5&&!VIDA.includes(w.id)&&!['Entregas','Cobradora','Chefe'].includes(w.id)).sort((a,b)=>(a.estado=='ajuda'?0:1)-(b.estado=='ajuda'?0:1));
   $('robos').innerHTML=tec.map(w=>`<div class="rob"><i class="dot ${w.estado=='on'?'':limpo(w.estado)}"></i><b>${limpo(w.id)}</b><span>${limpo(w.resumo||'')}</span></div>`).join('');
 }
 
