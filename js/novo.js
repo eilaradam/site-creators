@@ -7,7 +7,7 @@
   var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var AREAS = [
     ['inicio', 'Escritório', ic('<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 8v8l9.5 5 9.5-5V8"/><path d="M12 13v8"/>'), [['escritorio', 'Escritório']]],
-    ['instagram', 'Instagram', ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'), [['instagram', 'Números'], ['referencias', 'Referências'], ['instagram', 'Automações', 'automacoes'], ['url', 'Pauta', 'https://ugc.laradam.com/rotina']]],
+    ['instagram', 'Instagram', ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'), [['calendario', 'Calendário'], ['instagram', 'Números'], ['referencias', 'Referências'], ['instagram', 'Automações', 'automacoes'], ['url', 'Pauta', 'https://ugc.laradam.com/rotina']]],
     ['publis', 'Publis', ic('<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'), [['pendencias', 'Seu Influencer'], ['conteudos', 'Entregas e pagamentos'], ['marcas', 'Marcas'], ['disparo', 'Disparo de e-mail'], ['roteiros', 'Roteiros'], ['robo', 'Robô']]],
     ['cursos', 'Cursos', ic('<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V17c3 2.5 9 2.5 12 0v-5.5"/>'), [['edicaoclaude', 'Aula de edição'], ['imersao', 'Imersão e alunas']]],
     ['agencia', 'Agência', ic('<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M17 4.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.600"/>'), [['creators', 'Creators'], ['candidaturas', 'Campanhas'], ['triagem', 'Triagem']]],
@@ -74,6 +74,7 @@
   /* aba nova: precisa existir antes do script principal registrar os cliques */
   var fake = document.createElement('button'); fake.className = 'tab'; fake.type = 'button'; fake.hidden = true; fake.dataset.tab = 'referencias'; barra.appendChild(fake);
   var fake2 = fake.cloneNode(); fake2.dataset.tab = 'pendencias'; barra.appendChild(fake2);
+  var fake3 = fake.cloneNode(); fake3.dataset.tab = 'calendario'; barra.appendChild(fake3);
   var volta = document.createElement('a'); volta.href = 'admin.html?antigo=1'; volta.className = 'nv-volta'; volta.textContent = 'Ver o antigo';
   document.querySelector('.sidebar-foot').appendChild(volta);
 
@@ -98,6 +99,8 @@
     if (it[0] === 'referencias') refs();
     var pd = document.getElementById('tabPendencias'); if (pd) pd.classList.toggle('show', it[0] === 'pendencias');
     if (it[0] === 'pendencias' && window.pendenciasAbrir) pendenciasAbrir();
+    var cl = document.getElementById('tabCalendario'); if (cl) cl.classList.toggle('show', it[0] === 'calendario');
+    if (it[0] === 'calendario' && window.calAbrir) calAbrir();
   }
   nav.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var a = AREAS.find(function (x) { return x[0] === b.dataset.a; }); abre(a, ultima[a[0]] || a[3][0]); };
   /* cliques que nascem nas próprias telas (atalhos internos) também acendem a área certa */
@@ -112,6 +115,7 @@
     var ab = document.createElement('div'); ab.className = 'nv-abas'; document.querySelector('.topbar').after(ab);
     var d = document.createElement('div'); d.className = 'dashboard'; d.id = 'tabReferencias'; document.querySelector('.app-content').appendChild(d);
     var pd = document.createElement('div'); pd.className = 'dashboard'; pd.id = 'tabPendencias'; document.querySelector('.app-content').appendChild(pd);
+    var cl = document.createElement('div'); cl.className = 'dashboard'; cl.id = 'tabCalendario'; document.querySelector('.app-content').appendChild(cl);
   });
 
   async function refs() {
