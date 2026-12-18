@@ -15868,10 +15868,15 @@ body.ct-dragging { user-select:none; -webkit-user-select:none; cursor:grabbing; 
         } catch (e) { /* sem status ainda */ }
         // chip das entregas (clicável -> tela de Entregas)
         const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-        const { data, error } = await sb.from('ig_deliveries').select('status').gte('ts', since);
+        // conta no banco (count exato): ler as linhas parava em 1000, o limite do PostgREST
+        const [rT, rF] = await Promise.all([
+            sb.from('ig_deliveries').select('*', { count: 'exact', head: true }).gte('ts', since),
+            sb.from('ig_deliveries').select('*', { count: 'exact', head: true }).gte('ts', since).eq('status', 'erro')
+        ]);
+        const error = rT.error || rF.error;
         if (!error) {
-            const total = (data || []).length;
-            const fails = (data || []).filter(d => d.status === 'erro').length;
+            const total = rT.count || 0;
+            const fails = rF.count || 0;
             const bad = fails > 0;
             html += '<button class="ig-hchip' + (bad ? ' bad' : '') + '" type="button" data-ig-deliv="1" title="Ver todas as entregas">✉️ ' + total + ' entrega' + (total === 1 ? '' : 's')
                 + (bad ? ' · <b>' + fails + ' falha' + (fails === 1 ? '' : 's') + '</b>' : '') + ' <span style="opacity:.55;">24h</span></button>';
